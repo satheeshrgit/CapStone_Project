@@ -6,8 +6,10 @@ The app has two pages, chosen from the menu at the top: **Customer chat** ([app_
 
 ## Run locally
 
+**Tested environment:** Windows, Python 3.14.7. Install dependencies from [`requirements.txt`](requirements.txt).
+
 ```powershell
-py -3.13 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
@@ -16,7 +18,7 @@ streamlit run streamlit_app.py
 
 ### Deploy on Streamlit Community Cloud
 
-In Streamlit Community Cloud, deploy the GitHub repository and add the following in the app's **Settings → Secrets**. Streamlit Secrets are read by the app at startup; no secrets file should be committed.
+In Streamlit Community Cloud, deploy the GitHub repository, select **Python 3.14** under **Advanced settings**, and add the following in the app's **Settings → Secrets**. Python version is selected in the Cloud UI and is not set by `requirements.txt` or a repository runtime file. Streamlit Secrets are read by the app at startup; no secrets file should be committed.
 
 ```toml
 DATABASE_URL = "postgresql://postgres.<project-ref>:<database-password>@<session-pooler-host>:5432/postgres"

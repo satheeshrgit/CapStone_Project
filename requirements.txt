@@ -1,3 +1,4 @@
+# Tested locally with Python 3.14.7; select Python 3.14 in Cloud settings.
 streamlit>=1.57,<2.0
 langgraph>=1.0,<2.0
 langchain-openai>=1.0,<2.0
