@@ -22,7 +22,9 @@ The app loads `.env` automatically at startup; environment variables set in the 
 
 ### Deploy on Streamlit Community Cloud
 
-After deploying this repository from GitHub, open the app's **Settings** menu and add secrets under **Secrets**. Use the Supabase PostgreSQL connection string from **Supabase → Connect → Session pooler**; this app connects directly to PostgreSQL and does not use the Supabase project name or REST API key.
+When creating or editing the app on Streamlit Community Cloud, open **Advanced settings** and select **Python 3.14**. The Python version is chosen in Cloud settings; it is not controlled by `requirements.txt` or a repository runtime file. The local setup above also uses Python 3.14.
+
+Add secrets under the app's **Settings → Secrets**. Use the Supabase PostgreSQL connection string from **Supabase → Connect → Session pooler**; this app connects directly to PostgreSQL and does not use the Supabase project name or REST API key.
 
 ```toml
 DATABASE_URL = "postgresql://postgres.<project-ref>:<database-password>@<session-pooler-host>:5432/postgres"
