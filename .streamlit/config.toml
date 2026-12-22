@@ -17,4 +17,4 @@ textColor = "#172823"
 
 [server]
 address = "127.0.0.1"
-port = 8502
+port = 8501
