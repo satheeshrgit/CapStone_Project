@@ -10,8 +10,22 @@ The app has two pages, chosen from the menu at the top: **Customer chat** ([app_
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 streamlit run streamlit_app.py
 ```
+
+### Deploy on Streamlit Community Cloud
+
+In Streamlit Community Cloud, deploy the GitHub repository and add the following in the app's **Settings → Secrets**. Streamlit Secrets are read by the app at startup; no secrets file should be committed.
+
+```toml
+DATABASE_URL = "postgresql://postgres.<project-ref>:<database-password>@<session-pooler-host>:5432/postgres"
+HF_TOKEN = "hf_..."
+```
+
+Get the PostgreSQL session-pooler URI from **Supabase → Connect** and replace its password with the database password. Use the URL-encoded password if it contains special characters. `DATABASE_URL` is the PostgreSQL connection URI; the project name and Supabase REST API/service-role keys are not database credentials and must not be used here. `HF_TOKEN` enables Hugging Face chat and embeddings; without it, the app can still use Supabase customer data and built-in/offline responses. Optionally add `MANAGER_PASSCODE` to enable manager ticket decisions. Environment variables already set for the app take precedence over Streamlit Secrets. Restart the app after editing secrets.
+
+Before using the deployed app with a new Supabase project, initialize its tables from a trusted local checkout: set the rotated `DATABASE_URL` in the local `.env`, then run `python db/setup_db.py`. To enable Supabase-backed help-document search, also set `HF_TOKEN` locally and run `python db/ingest_docs.py`. Never put the database URL or tokens in source code or commit them.
 
 To enable the language model, create a Hugging Face access token at https://huggingface.co/settings/tokens with the "Make calls to Inference Providers" permission. Copy `.env.example` to `.env` and put the token there (`HF_TOKEN=hf_...`, no quotes or spaces). The app loads `.env` automatically at startup; a value set in the terminal (`$env:HF_TOKEN = "hf_..."`) takes priority. `.env` is git-ignored; keep real tokens out of `.env.example`.
 
@@ -56,7 +70,7 @@ Customer profiles and transactions can be stored in a free, hosted [Supabase](ht
 
 1. Sign up at https://supabase.com and create a new project. Choose a region near you and save the database password.
 2. In the project, click **Connect** and copy the **Session pooler** connection string (it works on home networks without IPv6).
-3. In `.env`, set `DATABASE_URL=` to that string, replacing `[YOUR-PASSWORD]` with your database password.
+3. For local development, set `DATABASE_URL=` in `.env` to that string, replacing `[YOUR-PASSWORD]` with your database password. For Streamlit Community Cloud, add the URI as the `DATABASE_URL` secret instead (see above).
 4. Create the tables and load the demo customers:
    ```powershell
    python db/setup_db.py
