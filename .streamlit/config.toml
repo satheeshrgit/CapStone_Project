@@ -16,5 +16,5 @@ secondaryBackgroundColor = "#F7F8F5"
 textColor = "#172823"
 
 [server]
-address = "0.0.0.0"
-port = 8052
+address = "127.0.0.1"
+port = 8502

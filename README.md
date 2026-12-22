@@ -16,7 +16,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 streamlit run streamlit_app.py
 ```
 
-The app opens at `http://localhost:8501`. Python packages are installed into the project virtual environment; Ollama, Supabase, and Grafana/Docker are optional integrations described below. The default configuration works without Supabase. Use a configured local Ollama model or a Hugging Face token for generated LLM replies; without either, the app uses its built-in simulation responses.
+The app opens at `http://127.0.0.1:8502`. Python packages are installed into the project virtual environment; Ollama, Supabase, and Grafana/Docker are optional integrations described below. The default configuration works without Supabase. Use a configured local Ollama model or a Hugging Face token for generated LLM replies; without either, the app uses its built-in simulation responses.
 
 The app loads `.env` automatically at startup; environment variables set in the terminal take priority. `.env` is git-ignored; keep real tokens and passwords out of `.env.example`.
 
