@@ -1,9 +1,9 @@
-"""Print an architectural flow diagram and scenario guide for the support bot.
+"""Print the architecture workflow diagram and scenario guide for the support bot.
 
 Run from the repository root with:
-    python -m supportbot.flow_architecture
+    python -m supportbot.architecture_workflow
 
-For a visual browser version, open flow_architecture.html in a browser.
+For a visual browser version, open architecture-workflow.html in a browser.
 This is documentation only; the application flow is implemented in graph.py
 and service.py.
 """

@@ -59,14 +59,16 @@ def test_manager_console_lists_pending_tickets():
     assert ticket.ticket_id in app.dataframe[0].value["Ticket"].tolist()
 
 
-def test_flow_architecture_page_renders():
-    app = AppTest.from_file(str(PAGES / "flow_architecture.py"), default_timeout=TIMEOUT).run()
+def test_architecture_workflow_page_renders():
+    app = AppTest.from_file(str(PAGES / "architecture_workflow.py"), default_timeout=TIMEOUT).run()
     assert not app.exception
+    assert "Architecture Workflow" in app.html[0].value
     assert "From customer message" in app.html[0].value
 
 
-def test_technical_call_flow_page_renders():
-    app = AppTest.from_file(str(PAGES / "technical_call_flow.py"), default_timeout=TIMEOUT).run()
+def test_call_graph_topology_page_renders():
+    app = AppTest.from_file(str(PAGES / "call_graph_topology.py"), default_timeout=TIMEOUT).run()
     assert not app.exception
+    assert "Call Graph Topology" in app.html[0].value
     assert "run_support_request" in app.html[0].value
     assert "TicketStore.transition" in app.html[0].value

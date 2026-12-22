@@ -2,7 +2,7 @@
 
 A Streamlit demo that routes customer questions to task-specific LangGraph agents for account information, illustrative loan estimates, card support, and specialist escalation. Questions about the bank's products and rules are answered from its help documents with RAG (retrieval-augmented generation) over a Supabase pgvector knowledge base, with citations. Sensitive issues such as fraud, a stolen card, or a complaint open a support ticket that a manager must approve in the **Manager console**. The language model can be hosted by Hugging Face or run locally with Ollama. Customer data can come from Supabase; without a database, built-in demo data, a keyword index, and a local ticket file keep the project usable offline.
 
-The app pages are chosen from the menu at the top: **Customer chat** ([app_pages/customer_chat.py](app_pages/customer_chat.py)), **Manager console** ([app_pages/manager_console.py](app_pages/manager_console.py)), **Flow architecture** ([app_pages/flow_architecture.py](app_pages/flow_architecture.py)), a plain-language guide to the request flow, and **Technical call flow** ([app_pages/technical_call_flow.py](app_pages/technical_call_flow.py)), a function-level map of Python calls across the app.
+The app pages are chosen from the menu at the top: **Customer chat** ([app_pages/customer_chat.py](app_pages/customer_chat.py)), **Manager console** ([app_pages/manager_console.py](app_pages/manager_console.py)), **Architecture Workflow** ([app_pages/architecture_workflow.py](app_pages/architecture_workflow.py)), a plain-language guide to the request flow, and **Call Graph Topology** ([app_pages/call_graph_topology.py](app_pages/call_graph_topology.py)), a function-level map of Python calls across the app.
 
 ## Run locally
 

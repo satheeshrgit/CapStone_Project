@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101c2c">
-  <title>Support bot | Technical call flow</title>
+  <title>Support bot | Call Graph Topology</title>
   <style>
-    .technical-flow {
+    .call-graph-topology {
       color-scheme: light;
       --ink: #17283b;
       --muted: #63758a;
@@ -24,81 +24,81 @@
       font: 14px/1.55 "Segoe UI", Arial, sans-serif;
     }
 
-    .technical-flow, .technical-flow * { box-sizing: border-box; }
-    .technical-flow header { padding: clamp(24px, 4vw, 38px) clamp(16px, 3vw, 24px); background: #101c2c; color: #f7fbff; }
-    .technical-flow .hero-inner, .technical-flow main { width: min(1360px, 100%); margin: 0 auto; }
-    .technical-flow .eyebrow { margin: 0 0 8px; color: #91c7ee; font-size: .76rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
-    .technical-flow h1 { max-width: 850px; margin: 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.04em; line-height: 1.1; }
-    .technical-flow header p:last-child { max-width: 850px; margin: 12px 0 0; color: #c2cfdd; font-size: 1rem; }
-    .technical-flow main { padding: 26px 20px 56px; }
-    .technical-flow section { margin-top: 30px; }
-    .technical-flow section:first-child { margin-top: 0; }
-    .technical-flow h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.02em; }
-    .technical-flow h3 { margin: 0; font-size: 1rem; }
-    .technical-flow p { margin: 7px 0 0; color: var(--muted); }
-    .technical-flow .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-    .technical-flow .section-head p { margin: 0; font-size: .88rem; }
-    .technical-flow .panel { padding: clamp(14px, 2.5vw, 24px); border: 1px solid #e0e7ef; border-radius: 17px; background: #fff; box-shadow: 0 10px 28px rgb(23 40 59 / 6%); }
-    .technical-flow .code { color: #24577f; font: .9em Consolas, "Courier New", monospace; overflow-wrap: anywhere; }
-    .technical-flow .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #e8eef5; color: #40576e; font: .76rem/1.7 Consolas, monospace; overflow-wrap: anywhere; }
-    .technical-flow .chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
-    .technical-flow .chain-item { flex: 1 1 175px; padding: 12px 14px; border: 1px solid #d6e1ea; border-radius: 10px; background: #f7fafc; }
-    .technical-flow .chain-item strong { display: block; font-size: .91rem; }
-    .technical-flow .arrow { align-self: center; color: #8394a6; font-size: 1.2rem; font-weight: 800; }
-    .technical-flow .flowline { width: 2px; height: 23px; margin: 0 auto; background: var(--line); }
-    .technical-flow .call-node { position: relative; padding: 15px 16px; border: 1px solid #d6e1ea; border-left: 4px solid var(--blue); border-radius: 11px; background: #fff; }
-    .technical-flow .call-node p { font-size: .9rem; }
-    .technical-flow .call-node .tag { margin-top: 10px; }
-    .technical-flow .node-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .technical-flow .call-node.safety { border-left-color: var(--red); }
-    .technical-flow .call-node.rag { border-left-color: var(--teal); }
-    .technical-flow .call-node.manager { border-left-color: var(--amber); }
-    .technical-flow .branches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
-    .technical-flow .branch { padding: 14px; border: 1px solid #dbe4ec; border-top: 4px solid var(--blue); border-radius: 11px; background: #fff; }
-    .technical-flow .branch.loan { border-top-color: #7757a7; }
-    .technical-flow .branch.card { border-top-color: #317b9f; }
-    .technical-flow .branch.general { border-top-color: var(--teal); }
-    .technical-flow .branch.escalation { border-top-color: var(--red); }
-    .technical-flow .branch p { font-size: .86rem; }
-    .technical-flow .branch .tag { margin-top: 10px; }
-    .technical-flow .detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-    .technical-flow .detail-card { padding: 16px; border: 1px solid #dbe4ec; border-radius: 12px; background: #fbfcfe; }
-    .technical-flow .detail-card h3 { margin-bottom: 8px; }
-    .technical-flow .detail-card p { margin-top: 8px; font-size: .88rem; }
-    .technical-flow .detail-card .call { display: block; padding: 8px 10px; border-radius: 8px; background: #f0f4f8; color: #344b63; font: .82rem/1.5 Consolas, monospace; overflow-wrap: anywhere; }
-    .technical-flow .subflow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 12px; }
-    .technical-flow .subflow .step { padding: 11px; border: 1px solid #d9e3eb; border-radius: 9px; background: #f8fafc; text-align: center; font-size: .86rem; }
-    .technical-flow .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 12px; }
-    .technical-flow .status { padding: 5px 9px; border: 1px solid #d7e2eb; border-radius: 999px; background: #f5f8fb; color: #344b63; font-size: .78rem; font-weight: 700; }
-    .technical-flow .manager-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-    .technical-flow .manager-branch { padding: 14px; border: 1px solid #dbe4ec; border-radius: 11px; background: #fff; }
-    .technical-flow .manager-branch.approve { border-top: 4px solid var(--teal); }
-    .technical-flow .manager-branch.reject { border-top: 4px solid var(--amber); }
-    .technical-flow details { margin-top: 10px; border: 1px solid #e0e7ef; border-radius: 10px; background: #fff; }
-    .technical-flow summary { padding: 12px 14px; cursor: pointer; font-weight: 700; }
-    .technical-flow details .detail-content { padding: 0 14px 14px; color: var(--muted); }
-    .technical-flow .note { margin-top: 14px; padding: 13px 15px; border-left: 4px solid var(--blue); border-radius: 8px; background: #edf5fc; color: #344b63; font-size: .88rem; }
-    .technical-flow footer { margin-top: 24px; color: var(--muted); font-size: .83rem; text-align: center; }
+    .call-graph-topology, .call-graph-topology * { box-sizing: border-box; }
+    .call-graph-topology header { padding: clamp(24px, 4vw, 38px) clamp(16px, 3vw, 24px); background: #101c2c; color: #f7fbff; }
+    .call-graph-topology .hero-inner, .call-graph-topology main { width: min(1360px, 100%); margin: 0 auto; }
+    .call-graph-topology .eyebrow { margin: 0 0 8px; color: #91c7ee; font-size: .76rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    .call-graph-topology h1 { max-width: 850px; margin: 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.04em; line-height: 1.1; }
+    .call-graph-topology header p:last-child { max-width: 850px; margin: 12px 0 0; color: #c2cfdd; font-size: 1rem; }
+    .call-graph-topology main { padding: 26px 20px 56px; }
+    .call-graph-topology section { margin-top: 30px; }
+    .call-graph-topology section:first-child { margin-top: 0; }
+    .call-graph-topology h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.02em; }
+    .call-graph-topology h3 { margin: 0; font-size: 1rem; }
+    .call-graph-topology p { margin: 7px 0 0; color: var(--muted); }
+    .call-graph-topology .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .call-graph-topology .section-head p { margin: 0; font-size: .88rem; }
+    .call-graph-topology .panel { padding: clamp(14px, 2.5vw, 24px); border: 1px solid #e0e7ef; border-radius: 17px; background: #fff; box-shadow: 0 10px 28px rgb(23 40 59 / 6%); }
+    .call-graph-topology .code { color: #24577f; font: .9em Consolas, "Courier New", monospace; overflow-wrap: anywhere; }
+    .call-graph-topology .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #e8eef5; color: #40576e; font: .76rem/1.7 Consolas, monospace; overflow-wrap: anywhere; }
+    .call-graph-topology .chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+    .call-graph-topology .chain-item { flex: 1 1 175px; padding: 12px 14px; border: 1px solid #d6e1ea; border-radius: 10px; background: #f7fafc; }
+    .call-graph-topology .chain-item strong { display: block; font-size: .91rem; }
+    .call-graph-topology .arrow { align-self: center; color: #8394a6; font-size: 1.2rem; font-weight: 800; }
+    .call-graph-topology .flowline { width: 2px; height: 23px; margin: 0 auto; background: var(--line); }
+    .call-graph-topology .call-node { position: relative; padding: 15px 16px; border: 1px solid #d6e1ea; border-left: 4px solid var(--blue); border-radius: 11px; background: #fff; }
+    .call-graph-topology .call-node p { font-size: .9rem; }
+    .call-graph-topology .call-node .tag { margin-top: 10px; }
+    .call-graph-topology .node-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .call-graph-topology .call-node.safety { border-left-color: var(--red); }
+    .call-graph-topology .call-node.rag { border-left-color: var(--teal); }
+    .call-graph-topology .call-node.manager { border-left-color: var(--amber); }
+    .call-graph-topology .branches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .call-graph-topology .branch { padding: 14px; border: 1px solid #dbe4ec; border-top: 4px solid var(--blue); border-radius: 11px; background: #fff; }
+    .call-graph-topology .branch.loan { border-top-color: #7757a7; }
+    .call-graph-topology .branch.card { border-top-color: #317b9f; }
+    .call-graph-topology .branch.general { border-top-color: var(--teal); }
+    .call-graph-topology .branch.escalation { border-top-color: var(--red); }
+    .call-graph-topology .branch p { font-size: .86rem; }
+    .call-graph-topology .branch .tag { margin-top: 10px; }
+    .call-graph-topology .detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .call-graph-topology .detail-card { padding: 16px; border: 1px solid #dbe4ec; border-radius: 12px; background: #fbfcfe; }
+    .call-graph-topology .detail-card h3 { margin-bottom: 8px; }
+    .call-graph-topology .detail-card p { margin-top: 8px; font-size: .88rem; }
+    .call-graph-topology .detail-card .call { display: block; padding: 8px 10px; border-radius: 8px; background: #f0f4f8; color: #344b63; font: .82rem/1.5 Consolas, monospace; overflow-wrap: anywhere; }
+    .call-graph-topology .subflow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 12px; }
+    .call-graph-topology .subflow .step { padding: 11px; border: 1px solid #d9e3eb; border-radius: 9px; background: #f8fafc; text-align: center; font-size: .86rem; }
+    .call-graph-topology .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 12px; }
+    .call-graph-topology .status { padding: 5px 9px; border: 1px solid #d7e2eb; border-radius: 999px; background: #f5f8fb; color: #344b63; font-size: .78rem; font-weight: 700; }
+    .call-graph-topology .manager-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .call-graph-topology .manager-branch { padding: 14px; border: 1px solid #dbe4ec; border-radius: 11px; background: #fff; }
+    .call-graph-topology .manager-branch.approve { border-top: 4px solid var(--teal); }
+    .call-graph-topology .manager-branch.reject { border-top: 4px solid var(--amber); }
+    .call-graph-topology details { margin-top: 10px; border: 1px solid #e0e7ef; border-radius: 10px; background: #fff; }
+    .call-graph-topology summary { padding: 12px 14px; cursor: pointer; font-weight: 700; }
+    .call-graph-topology details .detail-content { padding: 0 14px 14px; color: var(--muted); }
+    .call-graph-topology .note { margin-top: 14px; padding: 13px 15px; border-left: 4px solid var(--blue); border-radius: 8px; background: #edf5fc; color: #344b63; font-size: .88rem; }
+    .call-graph-topology footer { margin-top: 24px; color: var(--muted); font-size: .83rem; text-align: center; }
     @media (max-width: 900px) {
-      .technical-flow .branches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .technical-flow .detail-grid { grid-template-columns: 1fr 1fr; }
+      .call-graph-topology .branches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .call-graph-topology .detail-grid { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 650px) {
-      .technical-flow main { padding: 20px 12px 40px; }
-      .technical-flow .section-head { align-items: start; flex-direction: column; }
-      .technical-flow .node-row, .technical-flow .manager-branches, .technical-flow .detail-grid { grid-template-columns: 1fr; }
-      .technical-flow .branches { grid-template-columns: 1fr; }
-      .technical-flow .subflow { grid-template-columns: 1fr; }
-      .technical-flow .subflow .arrow { transform: rotate(90deg); text-align: center; }
+      .call-graph-topology main { padding: 20px 12px 40px; }
+      .call-graph-topology .section-head { align-items: start; flex-direction: column; }
+      .call-graph-topology .node-row, .call-graph-topology .manager-branches, .call-graph-topology .detail-grid { grid-template-columns: 1fr; }
+      .call-graph-topology .branches { grid-template-columns: 1fr; }
+      .call-graph-topology .subflow { grid-template-columns: 1fr; }
+      .call-graph-topology .subflow .arrow { transform: rotate(90deg); text-align: center; }
     }
   </style>
 </head>
 <body>
-  <div class="technical-flow">
+  <div class="call-graph-topology">
     <header>
       <div class="hero-inner">
         <p class="eyebrow">Northstar support bot · developer view</p>
-        <h1>Technical call flow across Python modules</h1>
+        <h1>Call Graph Topology across Python modules</h1>
         <p>Function-level map of the actual Streamlit entry point, LangGraph request pipeline, data and knowledge lookups, ticket storage, and manager-console transitions.</p>
       </div>
     </header>
@@ -115,7 +115,7 @@
             <span class="arrow" aria-hidden="true">→</span>
             <div class="chain-item"><strong>Telemetry initialization</strong><span class="code">setup_telemetry()</span> in <span class="code">observability.py</span></div>
             <span class="arrow" aria-hidden="true">→</span>
-            <div class="chain-item"><strong>Page registry</strong><span class="code">st.navigation([...])</span> selects Customer chat, Manager console, plain-language flow, or technical call flow.</div>
+            <div class="chain-item"><strong>Page registry</strong><span class="code">st.navigation([...])</span> selects Customer chat, Manager console, plain-language flow, or Call Graph Topology.</div>
             <span class="arrow" aria-hidden="true">→</span>
             <div class="chain-item"><strong>Page execution</strong><span class="code">page.run()</span></div>
           </div>
@@ -305,7 +305,7 @@
         </div>
       </section>
 
-      <footer>Technical companion to the plain-language Flow architecture page. The arrows summarize current Python call sites; they are documentation, not generated from the runtime graph.</footer>
+      <footer>Technical companion to the plain-language Architecture Workflow page. The arrows summarize current Python call sites; they are documentation, not generated from the runtime graph.</footer>
     </main>
   </div>
 </body>
