@@ -26,15 +26,39 @@ browser tab.
 
 from __future__ import annotations
 
+import os
+
 import streamlit as st
 from dotenv import load_dotenv
+from streamlit.errors import StreamlitSecretNotFoundError
 
 from supportbot.observability import setup_telemetry
 
 # Read private settings (such as HF_TOKEN) from the ".env" file in the project
 # folder and make them available as environment variables. Values already set
-# in the terminal take priority over the file.
+# in the terminal take priority over the file. Streamlit deployment secrets
+# fill in settings that are not already provided by the environment or .env.
 load_dotenv()
+try:
+    deployment_secrets = st.secrets.to_dict()
+except StreamlitSecretNotFoundError:
+    deployment_secrets = {}
+
+for setting in (
+    "DATABASE_URL",
+    "HF_TOKEN",
+    "HF_MODEL",
+    "LLM_PROVIDER",
+    "OLLAMA_BASE_URL",
+    "OLLAMA_MODEL",
+    "OTEL_EXPORTER_OTLP_ENDPOINT",
+    "OTEL_SERVICE_NAME",
+    "MANAGER_PASSCODE",
+    "TICKETS_DB_PATH",
+):
+    secret_value = deployment_secrets.get(setting)
+    if isinstance(secret_value, str) and secret_value and not os.getenv(setting):
+        os.environ[setting] = secret_value
 
 # Switch on traces, metrics, and logs (see observability.py). This only does
 # real work on the first run; later re-runs reuse the same setup.

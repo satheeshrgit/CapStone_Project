@@ -20,6 +20,17 @@ The app opens at `http://127.0.0.1:8502`. Python packages are installed into the
 
 The app loads `.env` automatically at startup; environment variables set in the terminal take priority. `.env` is git-ignored; keep real tokens and passwords out of `.env.example`.
 
+### Deploy on Streamlit Community Cloud
+
+After deploying this repository from GitHub, open the app's **Settings** menu and add secrets under **Secrets**. Use the Supabase PostgreSQL connection string from **Supabase → Connect → Session pooler**; this app connects directly to PostgreSQL and does not use the Supabase project name or REST API key.
+
+```toml
+DATABASE_URL = "postgresql://postgres.<project-ref>:<database-password>@<session-pooler-host>:5432/postgres"
+HF_TOKEN = "hf_..."
+```
+
+Copy the connection string from Supabase and replace its password with your database password. If the password contains URL-reserved characters, use the URL-encoded form Supabase provides. `HF_TOKEN` is optional; without it, the app uses its built-in simulation responses. Add `MANAGER_PASSCODE` as another secret if the deployed manager console should allow ticket decisions. Do not commit these values, paste them into chat, or use a Supabase service-role key in place of the PostgreSQL connection string. The app reads Streamlit Secrets at startup, so restart or redeploy after changing them.
+
 Choose one language-model provider by setting `LLM_PROVIDER` in `.env`:
 
 ### Local model with Ollama (no Hugging Face token needed)
