@@ -1,21 +1,50 @@
 # Intelligent customer support chatbot for BFSI
 
-A Streamlit demo that routes customer questions to task-specific LangGraph agents for account information, illustrative loan estimates, card support, and specialist escalation. Questions about the bank's products and rules are answered from its help documents with RAG (retrieval-augmented generation) over a Supabase pgvector knowledge base, with citations. Sensitive issues such as fraud, a stolen card, or a complaint open a support ticket that a manager must approve in the **Manager console**. An open-source model hosted on Hugging Face is the optional language model, and customer data can come from an online PostgreSQL database on Supabase. Without a token or database, built-in demo data, a keyword index, a local ticket file, and deterministic responses keep the project runnable offline.
+A Streamlit demo that routes customer questions to task-specific LangGraph agents for account information, illustrative loan estimates, card support, and specialist escalation. Questions about the bank's products and rules are answered from its help documents with RAG (retrieval-augmented generation) over a Supabase pgvector knowledge base, with citations. Sensitive issues such as fraud, a stolen card, or a complaint open a support ticket that a manager must approve in the **Manager console**. The language model can be hosted by Hugging Face or run locally with Ollama. Customer data can come from Supabase; without a database, built-in demo data, a keyword index, and a local ticket file keep the project usable offline.
 
-The app has two pages, chosen from the menu at the top: **Customer chat** ([app_pages/customer_chat.py](app_pages/customer_chat.py)) and **Manager console** ([app_pages/manager_console.py](app_pages/manager_console.py)).
+The app pages are chosen from the menu at the top: **Customer chat** ([app_pages/customer_chat.py](app_pages/customer_chat.py)), **Manager console** ([app_pages/manager_console.py](app_pages/manager_console.py)), **Flow architecture** ([app_pages/flow_architecture.py](app_pages/flow_architecture.py)), a plain-language guide to the request flow, and **Technical call flow** ([app_pages/technical_call_flow.py](app_pages/technical_call_flow.py)), a function-level map of Python calls across the app.
 
 ## Run locally
 
+**Tested environment:** Windows, Python 3.14.7. The app and its tests use the dependencies in [`requirements.txt`](requirements.txt).
+
 ```powershell
-py -3.13 -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 streamlit run streamlit_app.py
 ```
 
-To enable the language model, create a Hugging Face access token at https://huggingface.co/settings/tokens with the "Make calls to Inference Providers" permission. Copy `.env.example` to `.env` and put the token there (`HF_TOKEN=hf_...`, no quotes or spaces). The app loads `.env` automatically at startup; a value set in the terminal (`$env:HF_TOKEN = "hf_..."`) takes priority. `.env` is git-ignored; keep real tokens out of `.env.example`.
+The app opens at `http://localhost:8501`. Python packages are installed into the project virtual environment; Ollama, Supabase, and Grafana/Docker are optional integrations described below. The default configuration works without Supabase. Use a configured local Ollama model or a Hugging Face token for generated LLM replies; without either, the app uses its built-in simulation responses.
 
-`HF_MODEL` defaults to `meta-llama/Llama-3.1-8B-Instruct`; any chat model available through [Hugging Face Inference Providers](https://huggingface.co/models?inference_provider=all) can be used (for example `google/gemma-3-12b-it`, or `meta-llama/Llama-3.3-70B-Instruct` for more reliable routing at a higher credit cost). Requests go through Hugging Face's OpenAI-compatible router (`https://router.huggingface.co/v1`), so the existing `langchain-openai` client is reused. Do not commit tokens or `.streamlit/secrets.toml`.
+The app loads `.env` automatically at startup; environment variables set in the terminal take priority. `.env` is git-ignored; keep real tokens and passwords out of `.env.example`.
+
+Choose one language-model provider by setting `LLM_PROVIDER` in `.env`:
+
+### Local model with Ollama (no Hugging Face token needed)
+
+1. Install [Ollama for Windows](https://ollama.com/download/windows) and make sure its service is running.
+2. In PowerShell, download the default model:
+   ```powershell
+   ollama pull llama3.1:8b
+   ```
+   Ollama must remain running while you use the app; its default local API address is `http://127.0.0.1:11434`.
+3. In `.env`, set:
+   ```dotenv
+   LLM_PROVIDER=ollama
+   OLLAMA_BASE_URL=http://127.0.0.1:11434/v1
+   OLLAMA_MODEL=llama3.1:8b
+   ```
+4. Restart Streamlit. The sidebar should show **LLM connected** and **Model: llama3.1:8b**.
+
+To use a different model already available in Ollama, set `OLLAMA_MODEL` to its installed model name. `OLLAMA_BASE_URL` can be changed if Ollama is running on another host or port.
+
+### Hosted model with Hugging Face
+
+Set `LLM_PROVIDER=huggingface` in `.env` and create a Hugging Face access token at https://huggingface.co/settings/tokens with the "Make calls to Inference Providers" permission. Set `HF_TOKEN=hf_...` (no quotes or spaces).
+
+`HF_MODEL` defaults to `meta-llama/Llama-3.1-8B-Instruct`; any chat model available through [Hugging Face Inference Providers](https://huggingface.co/models?inference_provider=all) can be used (for example `google/gemma-3-12b-it`, or `meta-llama/Llama-3.3-70B-Instruct` for more reliable routing at a higher credit cost). Requests go through Hugging Face's OpenAI-compatible router (`https://router.huggingface.co/v1`). Do not commit tokens or `.streamlit/secrets.toml`.
 
 Free Hugging Face accounts include only a small monthly inference credit, enough for a handful of test conversations. For a class, each student should use their own token in their own `.env`.
 
@@ -28,8 +57,9 @@ If the sidebar shows "LLM connected" but replies carry a "model was unavailable"
 | `402` / `depleted your monthly included credits` | Free monthly credit used up | Wait for the monthly reset, buy prepaid credit, or use Hugging Face PRO |
 | `400` / `model_not_supported` | No provider enabled on your account offers that model | Set `HF_MODEL` to another model |
 | `401` / `Invalid credentials` | Token is wrong, expired, or lacks the Inference Providers permission | Create a new token and update `.env` |
+| Ollama connection refused or timed out | Ollama is not running, the model is not installed, or the local model needs more time | Start Ollama, run `ollama pull llama3.1:8b` (or your configured model), and check `OLLAMA_BASE_URL` |
 
-Changes to `.env` take effect after restarting Streamlit.
+Only the selected provider is used: `HF_TOKEN` does not act as an automatic fallback when `LLM_PROVIDER=ollama`, and Ollama is not an automatic fallback when `LLM_PROVIDER=huggingface`. Changes to `.env` take effect after restarting Streamlit.
 
 ## Database (Supabase PostgreSQL)
 
@@ -76,7 +106,7 @@ Account, loan, and card questions also get the two most relevant passages next t
 
 ### Setup
 
-Needs `DATABASE_URL` and `HF_TOKEN` in `.env` (see the sections above). Then:
+Needs `DATABASE_URL` and `HF_TOKEN` in `.env` (see the sections above), even when Ollama is selected for chat: Hugging Face provides the document-embedding model used during ingestion and search. Then:
 
 ```powershell
 python db/ingest_docs.py
@@ -84,7 +114,7 @@ python db/ingest_docs.py
 
 This turns on pgvector, creates the tables, and loads the documents. The sidebar then shows **Help documents: Supabase pgvector (54 passages)**. To add or change a document, edit `knowledge/` and run the script again: unchanged files are skipped, and documents whose files were deleted are removed. `--rebuild` re-embeds everything.
 
-**Offline backup:** without `DATABASE_URL` or `HF_TOKEN`, or if the knowledge base cannot be reached, a built-in keyword index (BM25) over the same files is used, and the sidebar shows **built-in keyword index**. Without a language model, the bot quotes the best passage instead of writing a reply.
+**Offline backup:** without `DATABASE_URL` or `HF_TOKEN`, or if the knowledge base cannot be reached, a built-in keyword index (BM25) over the same files is used, and the sidebar shows **built-in keyword index**. This does not disable a configured, running local Ollama chat model. Without either a hosted or local language model, the bot quotes the best passage instead of writing a reply.
 
 ### Measuring quality
 
@@ -218,9 +248,13 @@ Because OpenTelemetry is a standard, the same app can send to other tools by cha
 
 ## Checks
 
+`pytest` is included in `requirements.txt` along with the application dependencies. From the project root, run:
+
 ```powershell
 pytest
 ```
+
+Tests use isolated demo data and do not require a live Supabase database, Hugging Face token, or Ollama service.
 
 ## Demo boundaries
 

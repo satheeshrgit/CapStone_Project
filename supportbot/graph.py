@@ -31,9 +31,9 @@ LangGraph library:
 
 TWO WAYS TO RUN
 ---------------
-  - With an AI model (LLM): if a Hugging Face token (HF_TOKEN) is set, the
-    bot uses a free, open-source model hosted on Hugging Face (for example
-    Qwen or Llama) to understand the question and write natural replies.
+  - With an AI model (LLM): select Hugging Face with HF_TOKEN, or select a
+    local model served by Ollama with LLM_PROVIDER=ollama. The model helps
+    classify questions and write natural replies.
   - Without an AI model ("simulation mode"): the bot uses simple keyword
     rules and ready-made reply templates. This also serves as the safe
     backup whenever the AI model fails.
@@ -48,9 +48,8 @@ import re
 from typing import Literal, TypedDict
 
 # LangChain: helper library for talking to AI models.
-# Hugging Face's hosted models understand the same "language" (API format) as
-# OpenAI, so we can reuse LangChain's ChatOpenAI client and simply point it at
-# Hugging Face's address instead of OpenAI's.
+# Hugging Face and Ollama both expose an OpenAI-compatible API, so the same
+# LangChain client can connect to either provider.
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
@@ -292,28 +291,42 @@ def classify_intent(message: str) -> Intent:
 
 def _build_llm(model_name: str, use_llm: bool) -> ChatOpenAI | None:
     """
-    Connect to an open-source AI model hosted on Hugging Face, if possible.
+    Connect to the provider selected by LLM_PROVIDER.
 
     INPUT:
-        model_name - which Hugging Face model to use, e.g. "meta-llama/Llama-3.1-8B-Instruct"
+        model_name - the Hugging Face model name (ignored by Ollama)
         use_llm    - set to False to force simulation mode
 
     OUTPUT:
-        A ready-to-use AI model object, OR None if the AI is switched off or
-        no HF_TOKEN is set. Everywhere else, "None" means
-        "no AI available, use the rule-based backup".
+        A ready-to-use AI model object, OR None if the provider is disabled
+        or the selected Hugging Face provider has no token.
 
     Settings used:
-        base_url    - send requests to Hugging Face instead of OpenAI
-        api_key     - your Hugging Face access token (HF_TOKEN)
+        LLM_PROVIDER - "huggingface" (default) or "ollama"
+        HF_TOKEN     - required by Hugging Face; not used by Ollama
+        OLLAMA_MODEL / OLLAMA_BASE_URL - local model and API address
         temperature - 0 makes answers as consistent and predictable as
                       possible (less "creative"), which suits banking
         max_tokens  - upper limit on reply length
-        timeout     - give up after 60 seconds, then use the backup reply
-        max_retries - try once more if the first attempt fails
+        timeout     - provider-specific request timeout
     """
+    provider = os.getenv("LLM_PROVIDER", "huggingface").casefold()
+    if not use_llm:
+        return None
+
+    if provider == "ollama":
+        return ChatOpenAI(
+            model=os.getenv("OLLAMA_MODEL", "llama3.1:8b"),
+            base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434/v1"),
+            api_key="ollama",
+            temperature=0,
+            max_tokens=600,
+            timeout=180,
+            max_retries=0,
+        )
+
     hf_token = os.getenv("HF_TOKEN")
-    if not use_llm or not hf_token:
+    if not hf_token:
         return None
     return ChatOpenAI(
         model=model_name,

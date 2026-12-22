@@ -8,10 +8,14 @@ a script into a web app. Start it with:
 
     streamlit run streamlit_app.py
 
-The app has two pages, chosen with the menu at the top:
+The app has three pages, chosen with the menu at the top:
   - Customer chat   (app_pages/customer_chat.py)   : the chatbot customers use.
   - Manager console (app_pages/manager_console.py) : where managers approve
                                                      or reject support tickets.
+  - Flow architecture (app_pages/flow_architecture.py): a visual guide to the
+                                                        request and safety flow.
+  - Technical call flow (app_pages/technical_call_flow.py): Python function
+                                                            calls across the app.
 
 IMPORTANT STREAMLIT IDEA: every time the user clicks something or sends a
 message, Streamlit re-runs this file (and then the current page) from top
@@ -43,6 +47,8 @@ page = st.navigation(
     [
         st.Page("app_pages/customer_chat.py", title="Customer chat", icon=":material/support_agent:", default=True),
         st.Page("app_pages/manager_console.py", title="Manager console", icon=":material/approval:"),
+        st.Page("app_pages/flow_architecture.py", title="Flow architecture", icon=":material/account_tree:"),
+        st.Page("app_pages/technical_call_flow.py", title="Technical call flow", icon=":material/schema:"),
     ],
     position="top",
 )

@@ -137,7 +137,14 @@ selected_rows = selection.selection.rows
 if not selected_rows:
     st.caption("Select a ticket to review it.")
     st.stop()
-ticket = tickets[selected_rows[0]]
+
+selected_index = selected_rows[0]
+# The queue can change after a refresh or status filter change, so a previous
+# selection may point beyond the newly filtered ticket list.
+if selected_index < 0 or selected_index >= len(tickets):
+    st.caption("This selection is no longer in the queue. Select a ticket to review it.")
+    st.stop()
+ticket = tickets[selected_index]
 
 # ---------------------------------------------------------------------------
 # 3. REVIEW

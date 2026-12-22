@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c2c">
+  <title>Support bot | Technical call flow</title>
+  <style>
+    .technical-flow {
+      color-scheme: light;
+      --ink: #17283b;
+      --muted: #63758a;
+      --line: #cfdae5;
+      --paper: #f3f6fa;
+      --blue: #2265a8;
+      --teal: #167c74;
+      --amber: #9b6300;
+      --red: #b14343;
+      display: block;
+      width: calc(100vw - 2rem);
+      margin: 0 0 0 calc((100% - 100vw + 2rem) / 2);
+      background: var(--paper);
+      color: var(--ink);
+      font: 14px/1.55 "Segoe UI", Arial, sans-serif;
+    }
+
+    .technical-flow, .technical-flow * { box-sizing: border-box; }
+    .technical-flow header { padding: clamp(24px, 4vw, 38px) clamp(16px, 3vw, 24px); background: #101c2c; color: #f7fbff; }
+    .technical-flow .hero-inner, .technical-flow main { width: min(1360px, 100%); margin: 0 auto; }
+    .technical-flow .eyebrow { margin: 0 0 8px; color: #91c7ee; font-size: .76rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    .technical-flow h1 { max-width: 850px; margin: 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.04em; line-height: 1.1; }
+    .technical-flow header p:last-child { max-width: 850px; margin: 12px 0 0; color: #c2cfdd; font-size: 1rem; }
+    .technical-flow main { padding: 26px 20px 56px; }
+    .technical-flow section { margin-top: 30px; }
+    .technical-flow section:first-child { margin-top: 0; }
+    .technical-flow h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.02em; }
+    .technical-flow h3 { margin: 0; font-size: 1rem; }
+    .technical-flow p { margin: 7px 0 0; color: var(--muted); }
+    .technical-flow .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .technical-flow .section-head p { margin: 0; font-size: .88rem; }
+    .technical-flow .panel { padding: clamp(14px, 2.5vw, 24px); border: 1px solid #e0e7ef; border-radius: 17px; background: #fff; box-shadow: 0 10px 28px rgb(23 40 59 / 6%); }
+    .technical-flow .code { color: #24577f; font: .9em Consolas, "Courier New", monospace; overflow-wrap: anywhere; }
+    .technical-flow .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #e8eef5; color: #40576e; font: .76rem/1.7 Consolas, monospace; overflow-wrap: anywhere; }
+    .technical-flow .chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+    .technical-flow .chain-item { flex: 1 1 175px; padding: 12px 14px; border: 1px solid #d6e1ea; border-radius: 10px; background: #f7fafc; }
+    .technical-flow .chain-item strong { display: block; font-size: .91rem; }
+    .technical-flow .arrow { align-self: center; color: #8394a6; font-size: 1.2rem; font-weight: 800; }
+    .technical-flow .flowline { width: 2px; height: 23px; margin: 0 auto; background: var(--line); }
+    .technical-flow .call-node { position: relative; padding: 15px 16px; border: 1px solid #d6e1ea; border-left: 4px solid var(--blue); border-radius: 11px; background: #fff; }
+    .technical-flow .call-node p { font-size: .9rem; }
+    .technical-flow .call-node .tag { margin-top: 10px; }
+    .technical-flow .node-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .technical-flow .call-node.safety { border-left-color: var(--red); }
+    .technical-flow .call-node.rag { border-left-color: var(--teal); }
+    .technical-flow .call-node.manager { border-left-color: var(--amber); }
+    .technical-flow .branches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .technical-flow .branch { padding: 14px; border: 1px solid #dbe4ec; border-top: 4px solid var(--blue); border-radius: 11px; background: #fff; }
+    .technical-flow .branch.loan { border-top-color: #7757a7; }
+    .technical-flow .branch.card { border-top-color: #317b9f; }
+    .technical-flow .branch.general { border-top-color: var(--teal); }
+    .technical-flow .branch.escalation { border-top-color: var(--red); }
+    .technical-flow .branch p { font-size: .86rem; }
+    .technical-flow .branch .tag { margin-top: 10px; }
+    .technical-flow .detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .technical-flow .detail-card { padding: 16px; border: 1px solid #dbe4ec; border-radius: 12px; background: #fbfcfe; }
+    .technical-flow .detail-card h3 { margin-bottom: 8px; }
+    .technical-flow .detail-card p { margin-top: 8px; font-size: .88rem; }
+    .technical-flow .detail-card .call { display: block; padding: 8px 10px; border-radius: 8px; background: #f0f4f8; color: #344b63; font: .82rem/1.5 Consolas, monospace; overflow-wrap: anywhere; }
+    .technical-flow .subflow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 12px; }
+    .technical-flow .subflow .step { padding: 11px; border: 1px solid #d9e3eb; border-radius: 9px; background: #f8fafc; text-align: center; font-size: .86rem; }
+    .technical-flow .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 12px; }
+    .technical-flow .status { padding: 5px 9px; border: 1px solid #d7e2eb; border-radius: 999px; background: #f5f8fb; color: #344b63; font-size: .78rem; font-weight: 700; }
+    .technical-flow .manager-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .technical-flow .manager-branch { padding: 14px; border: 1px solid #dbe4ec; border-radius: 11px; background: #fff; }
+    .technical-flow .manager-branch.approve { border-top: 4px solid var(--teal); }
+    .technical-flow .manager-branch.reject { border-top: 4px solid var(--amber); }
+    .technical-flow details { margin-top: 10px; border: 1px solid #e0e7ef; border-radius: 10px; background: #fff; }
+    .technical-flow summary { padding: 12px 14px; cursor: pointer; font-weight: 700; }
+    .technical-flow details .detail-content { padding: 0 14px 14px; color: var(--muted); }
+    .technical-flow .note { margin-top: 14px; padding: 13px 15px; border-left: 4px solid var(--blue); border-radius: 8px; background: #edf5fc; color: #344b63; font-size: .88rem; }
+    .technical-flow footer { margin-top: 24px; color: var(--muted); font-size: .83rem; text-align: center; }
+    @media (max-width: 900px) {
+      .technical-flow .branches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .technical-flow .detail-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 650px) {
+      .technical-flow main { padding: 20px 12px 40px; }
+      .technical-flow .section-head { align-items: start; flex-direction: column; }
+      .technical-flow .node-row, .technical-flow .manager-branches, .technical-flow .detail-grid { grid-template-columns: 1fr; }
+      .technical-flow .branches { grid-template-columns: 1fr; }
+      .technical-flow .subflow { grid-template-columns: 1fr; }
+      .technical-flow .subflow .arrow { transform: rotate(90deg); text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="technical-flow">
+    <header>
+      <div class="hero-inner">
+        <p class="eyebrow">Northstar support bot · developer view</p>
+        <h1>Technical call flow across Python modules</h1>
+        <p>Function-level map of the actual Streamlit entry point, LangGraph request pipeline, data and knowledge lookups, ticket storage, and manager-console transitions.</p>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <div class="section-head">
+          <h2>1. Process startup and page routing</h2>
+          <p>Executed when Streamlit starts and on page navigation.</p>
+        </div>
+        <div class="panel">
+          <div class="chain">
+            <div class="chain-item"><strong><span class="code">streamlit_app.py</span></strong><span class="code">load_dotenv()</span></div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="chain-item"><strong>Telemetry initialization</strong><span class="code">setup_telemetry()</span> in <span class="code">observability.py</span></div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="chain-item"><strong>Page registry</strong><span class="code">st.navigation([...])</span> selects Customer chat, Manager console, plain-language flow, or technical call flow.</div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="chain-item"><strong>Page execution</strong><span class="code">page.run()</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>2. Customer message → graph result</h2>
+          <p>Main invocation and branch selection.</p>
+        </div>
+        <div class="panel">
+          <div class="chain">
+            <div class="chain-item"><strong>UI event</strong><span class="code">customer_chat.py</span><br><span class="code">prompt</span> from chat input or a suggestion.</div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="chain-item"><strong>Get cached graph</strong><span class="code">get_graph()</span> → <span class="code">build_support_graph(model_name, use_llm)</span></div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="chain-item"><strong>Service boundary</strong><span class="code">run_support_request(graph, message, customer_id, history)</span> in <span class="code">service.py</span></div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="chain-item"><strong>Graph execution</strong><span class="code">graph.invoke(SupportState)</span> inside span <span class="code">support.request</span></div>
+          </div>
+          <div class="flowline" aria-hidden="true"></div>
+          <article class="call-node safety">
+            <h3>Classifier node — safety rules take precedence</h3>
+            <p><span class="code">classify_node(state)</span> calls <span class="code">detect_sensitive(message)</span> and <span class="code">classify_intent(message)</span>. A sensitive-rule match sets escalation before any LLM call. Otherwise, <span class="code">_call_llm(..., purpose="classify")</span> is attempted when configured; failure or invalid output falls back to the rule intent and sets <span class="code">model_warning</span>.</p>
+            <span class="tag">_traced_node("classify", classify_node)</span>
+            <span class="tag">StateGraph conditional edge on state["intent"]</span>
+          </article>
+          <div class="branches">
+            <article class="branch">
+              <h3>account</h3>
+              <p>Read account facts, then create the reply.</p>
+              <span class="tag">account_node</span>
+            </article>
+            <article class="branch loan">
+              <h3>loan</h3>
+              <p>Compute the illustrative affordability result.</p>
+              <span class="tag">loan_node</span>
+            </article>
+            <article class="branch card">
+              <h3>card</h3>
+              <p>Read card status and support guidance.</p>
+              <span class="tag">card_node</span>
+            </article>
+            <article class="branch general">
+              <h3>general</h3>
+              <p>Retrieve help-document passages and answer only from evidence.</p>
+              <span class="tag">general_node</span>
+            </article>
+            <article class="branch escalation">
+              <h3>escalation</h3>
+              <p>Fixed guidance, category, severity, and manager summary.</p>
+              <span class="tag">escalation_node</span>
+            </article>
+          </div>
+          <p class="note"><strong>Node instrumentation:</strong> every route is wrapped by <span class="code">_traced_node()</span>. It records a <span class="code">node.&lt;name&gt;</span> span and copies intent, escalation, category, and fallback attributes when present.</p>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>3. Inside the route handlers</h2>
+          <p>Calls made by the selected graph node.</p>
+        </div>
+        <div class="detail-grid">
+          <article class="detail-card">
+            <h3>Account / loan / card</h3>
+            <span class="call">account_node → account_snapshot(customer_id)</span>
+            <span class="call">loan_node → loan_estimate(customer_id)</span>
+            <span class="call">card_node → card_snapshot(customer_id)</span>
+            <p>Each handler calls <span class="code">desk_passages(state)</span> then <span class="code">_respond(state, intent, evidence, llm, passages)</span>. The reply uses <span class="code">_call_llm(..., purpose="reply")</span> or <span class="code">_fallback_response()</span>.</p>
+          </article>
+          <article class="detail-card">
+            <h3>Customer data lookup</h3>
+            <span class="call">*_snapshot / loan_estimate → get_customer(customer_id)</span>
+            <span class="call">get_customer → db.database_url()</span>
+            <span class="call">db.fetch_customer → db._query → _run_query</span>
+            <p>When DB configuration is absent or customer fetch fails / misses, <span class="code">get_customer()</span> returns <span class="code">DEMO_CUSTOMERS[customer_id]</span>. The selected data source is traced and fallback is logged/metric-counted.</p>
+          </article>
+          <article class="detail-card">
+            <h3>General knowledge / RAG</h3>
+            <span class="call">general_node → _search_query(state) → retrieve(question)</span>
+            <span class="call">retrieve → _retrieve_pgvector or _retrieve_keyword</span>
+            <span class="call">passages → _respond; none → NO_ANSWER_RESPONSE</span>
+            <p>When DB and HF configuration permit, retrieval uses pgvector/hybrid search; an error or empty result uses the built-in keyword index. With no relevant passages, the graph returns a no-answer reply instead of guessing.</p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>4. Escalation and ticket creation</h2>
+          <p>Only graph results with <span class="code">escalated=True</span> open or update a ticket.</p>
+        </div>
+        <div class="panel">
+          <div class="chain">
+            <div class="chain-item"><strong>Escalation node</strong><span class="code">get_category()</span> → fixed guidance; <span class="code">_ticket_summary()</span> masks message data before an optional summary LLM call.</div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="chain-item"><strong>Return to service</strong><span class="code">run_support_request()</span> obtains trace ID and calls <span class="code">_open_ticket(...)</span>.</div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="chain-item"><strong>Protect transcript</strong><span class="code">mask_pii()</span> on prior messages and current customer message.</div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="chain-item"><strong>Persistence</strong><span class="code">TicketStore.open_ticket()</span> creates pending ticket or appends message to matching open ticket.</div>
+          </div>
+          <div class="detail-grid">
+            <article class="detail-card">
+              <h3>Ticket store selection</h3>
+              <span class="call">get_ticket_store() → _store_for(sqlite_path)</span>
+              <p>Uses Supabase PostgreSQL when <span class="code">DATABASE_URL</span> is configured; otherwise uses the configured/local SQLite file. Ticket storage does not silently switch backends on failure.</p>
+            </article>
+            <article class="detail-card">
+              <h3>Ticket transaction</h3>
+              <span class="call">open_ticket → _transaction → insert/update + _add_event</span>
+              <p>Initial status is <span class="code">pending_approval</span>. The created ticket and its audit event are written together. Existing open tickets for the same customer/category receive another message.</p>
+            </article>
+            <article class="detail-card">
+              <h3>Response assembly</h3>
+              <span class="call">record_request(...) → add trace_id, ticket_id, handoff_id</span>
+              <p>On storage error, <span class="code">_open_ticket()</span> logs a warning, leaves the ticket ID empty, and appends the explicit contact-support note.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>5. Manager console → ticket state transition</h2>
+          <p>Separate page and later request; uses the same ticket store.</p>
+        </div>
+        <div class="panel">
+          <div class="chain">
+            <div class="chain-item"><strong>Page entry</strong><span class="code">manager_console.py</span> checks <span class="code">manager_passcode_configured()</span> and <span class="code">is_manager_passcode()</span>.</div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="chain-item"><strong>Load queue</strong><span class="code">get_ticket_store().list_tickets()</span> returns the deadline-ordered queue; UI filters by status.</div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="chain-item"><strong>Review selected case</strong><span class="code">store.events(ticket_id)</span> reads the audit trail; page displays summary and masked transcript.</div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div class="chain-item"><strong>Submit action + note</strong><span class="code">store.transition(ticket_id, to_status, manager, note)</span></div>
+          </div>
+          <div class="manager-branches">
+            <article class="manager-branch approve">
+              <h3>Approve and work</h3>
+              <p><span class="code">TicketStore.transition()</span> validates allowed transition, manager name, note, and current status. It updates status and writes an audit event in one transaction.</p>
+              <div class="status-row"><span class="status">pending_approval</span><span class="arrow">→</span><span class="status">approved</span><span class="arrow">→</span><span class="status">in_progress</span><span class="arrow">→</span><span class="status">resolved</span></div>
+              <p>Calls <span class="code">record_ticket_decision()</span> for the approve decision. Later start/resolve actions are also audited.</p>
+            </article>
+            <article class="manager-branch reject">
+              <h3>Reject</h3>
+              <p>Transition from <span class="code">pending_approval</span> to <span class="code">rejected</span> requires a manager name and customer-facing note. The audit event is committed with the status change, then decision metrics are recorded.</p>
+              <div class="status-row"><span class="status">pending_approval</span><span class="arrow">→</span><span class="status">rejected</span></div>
+            </article>
+          </div>
+          <div class="flowline" aria-hidden="true"></div>
+          <article class="call-node manager">
+            <h3>Customer status refresh</h3>
+            <p><span class="code">customer_chat.py: my_tickets(customer_id)</span> runs as a 30-second Streamlit fragment. It calls <span class="code">list_tickets(customer_id=..., limit=5)</span> and renders each status and non-pending <span class="code">decision_note</span>.</p>
+            <span class="tag">Manager page calls st.rerun() after successful transition</span>
+            <span class="tag">Customer view refreshes independently</span>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>6. Supporting calls and execution branches</h2>
+          <p>Expand for implementation details.</p>
+        </div>
+        <div class="panel">
+          <details>
+            <summary>LLM construction and failure handling</summary>
+            <div class="detail-content">
+              <p><span class="code">customer_chat.get_graph()</span> calls <span class="code">build_support_graph()</span>, which calls <span class="code">_build_llm()</span>. It selects Ollama or Hugging Face using environment configuration; if unavailable/disabled it returns <span class="code">None</span>. LLM calls flow through <span class="code">_call_llm()</span>. Classification and reply errors are logged and use rule/template fallbacks; escalation guidance is not generated by the reply LLM.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Graph wiring and state shape</summary>
+            <div class="detail-content">
+              <p><span class="code">build_support_graph()</span> builds a <span class="code">StateGraph(SupportState)</span>, adds classify/account/loan/card/general/escalation nodes, wires <span class="code">START → classify</span>, routes by <span class="code">state["intent"]</span>, and connects each route to <span class="code">END</span>. Nodes return state updates that LangGraph merges.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Telemetry and persisted audit calls</summary>
+            <div class="detail-content">
+              <p><span class="code">setup_telemetry()</span> configures tracing/metrics at app startup. <span class="code">run_support_request()</span> records request intent, escalation, fallback flag, and duration. Ticket transitions store event type, old/new status, actor, note, and time; traces link ticket processing to the original request.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <footer>Technical companion to the plain-language Flow architecture page. The arrows summarize current Python call sites; they are documentation, not generated from the runtime graph.</footer>
+    </main>
+  </div>
+</body>
+</html>

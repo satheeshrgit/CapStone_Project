@@ -57,3 +57,16 @@ def test_manager_console_lists_pending_tickets():
     assert not app.exception
     assert app.metric[0].value == "1"  # awaiting approval
     assert ticket.ticket_id in app.dataframe[0].value["Ticket"].tolist()
+
+
+def test_flow_architecture_page_renders():
+    app = AppTest.from_file(str(PAGES / "flow_architecture.py"), default_timeout=TIMEOUT).run()
+    assert not app.exception
+    assert "From customer message" in app.html[0].value
+
+
+def test_technical_call_flow_page_renders():
+    app = AppTest.from_file(str(PAGES / "technical_call_flow.py"), default_timeout=TIMEOUT).run()
+    assert not app.exception
+    assert "run_support_request" in app.html[0].value
+    assert "TicketStore.transition" in app.html[0].value

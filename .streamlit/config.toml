@@ -14,3 +14,7 @@ showWidgetBorder = true
 backgroundColor = "#E8EFEB"
 secondaryBackgroundColor = "#F7F8F5"
 textColor = "#172823"
+
+[server]
+address = "0.0.0.0"
+port = 8052

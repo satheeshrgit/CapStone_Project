@@ -28,12 +28,15 @@ st.set_page_config(layout="centered")
 #   messages - the chat so far, as a list of {"role": ..., "content": ...}
 st.session_state.setdefault("messages", [])
 
-# Read settings from environment variables:
-#   HF_MODEL - which Hugging Face model to use (defaults to Llama-3.1-8B-Instruct)
-#   HF_TOKEN - your Hugging Face access token. If present, the AI is switched
-#              on; if absent, the app runs in simulation mode.
-model_name = os.getenv("HF_MODEL", DEFAULT_HF_MODEL)
-llm_enabled = bool(os.getenv("HF_TOKEN"))
+# Read provider settings from environment variables. Ollama does not require
+# an HF_TOKEN; the default Hugging Face provider does.
+llm_provider = os.getenv("LLM_PROVIDER", "huggingface").casefold()
+model_name = (
+    os.getenv("OLLAMA_MODEL", "llama3.1:8b")
+    if llm_provider == "ollama"
+    else os.getenv("HF_MODEL", DEFAULT_HF_MODEL)
+)
+llm_enabled = True if llm_provider == "ollama" else bool(os.getenv("HF_TOKEN"))
 
 
 # @st.cache_resource: build the chatbot flowchart once and reuse it on every
@@ -104,7 +107,11 @@ with st.sidebar:
         icon=":material/online_prediction:" if llm_enabled else ":material/science:",
         color="green" if llm_enabled else "blue",
     )
-    st.caption(f"Model: {model_name}" if llm_enabled else "Set HF_TOKEN to enable the LLM")
+    st.caption(
+        f"Model: {model_name}"
+        if llm_enabled
+        else "Set HF_TOKEN or configure LLM_PROVIDER=ollama to enable the LLM"
+    )
     st.caption(f"Customer data: {data_source}")
     st.caption(f"Help documents: {get_knowledge_source()}")
     st.caption(f"Tickets: {get_ticket_store().label}")
