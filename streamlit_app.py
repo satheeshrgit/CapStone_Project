@@ -68,6 +68,8 @@ page = st.navigation(
     [
         st.Page("app_pages/customer_chat.py", title="Customer chat", icon=":material/support_agent:", default=True),
         st.Page("app_pages/manager_console.py", title="Manager console", icon=":material/approval:"),
+        st.Page("app_pages/flow_architecture.py", title="Flow architecture", icon=":material/account_tree:"),
+        st.Page("app_pages/technical_call_flow.py", title="Technical call flow", icon=":material/schema:"),
     ],
     position="top",
 )

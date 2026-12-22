@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c2c">
+  <title>Support bot | Flow architecture</title>
+  <style>
+    .flow-architecture {
+      color-scheme: light;
+      --ink: #17283b;
+      --muted: #63758a;
+      --line: #cfdae5;
+      --paper: #f3f6fa;
+      --white: #fff;
+      --blue: #2265a8;
+      --teal: #167c74;
+      --amber: #9b6300;
+      --red: #b14343;
+      --shadow: 0 12px 32px rgb(23 40 59 / 8%);
+    }
+
+    .flow-architecture, .flow-architecture * { box-sizing: border-box; }
+
+    .flow-architecture {
+      display: block;
+      width: calc(100vw - 2rem);
+      margin: 0 0 0 calc((100% - 100vw + 2rem) / 2);
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.55 "Segoe UI", Arial, sans-serif;
+    }
+
+    .hero {
+      padding: clamp(24px, 4vw, 38px) clamp(16px, 3vw, 24px) clamp(28px, 4vw, 42px);
+      background: #101c2c;
+      color: #f7fbff;
+    }
+
+    .flow-architecture .hero-inner, .flow-architecture main {
+      width: min(1360px, 100%);
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #91c7ee;
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .flow-architecture h1 {
+      max-width: 700px;
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      letter-spacing: -.04em;
+      line-height: 1.08;
+    }
+
+    .hero p:last-child {
+      max-width: 720px;
+      margin: 16px 0 0;
+      color: #c2cfdd;
+      font-size: 1.05rem;
+    }
+
+    .flow-architecture main { padding: 28px 20px 56px; }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 16px;
+    }
+
+    .flow-architecture h2 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: -.02em;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .diagram {
+      padding: clamp(16px, 3vw, 30px);
+      border: 1px solid #e0e7ef;
+      border-radius: 20px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+
+    .entry {
+      width: fit-content;
+      min-width: 210px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      border: 1px solid #a9c5df;
+      border-radius: 999px;
+      background: #eff7ff;
+      color: #184d7b;
+      font-weight: 750;
+      text-align: center;
+    }
+
+    .connector {
+      width: 2px;
+      height: 24px;
+      margin: 0 auto;
+      background: var(--line);
+    }
+
+    .connector::after {
+      display: block;
+      width: 8px;
+      height: 8px;
+      margin: 15px 0 0 -3px;
+      border-right: 2px solid var(--line);
+      border-bottom: 2px solid var(--line);
+      content: "";
+      transform: rotate(45deg);
+    }
+
+    .node {
+      max-width: 770px;
+      margin: 0 auto;
+      padding: 20px 22px;
+      border: 1px solid #bfd2e3;
+      border-radius: 16px;
+      background: #f7fbff;
+    }
+
+    .node-header {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .node h3, .route h3, .aftercare h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .file-tag {
+      flex: 0 0 auto;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #e7eef6;
+      color: #4a6078;
+      font:  .76rem/1.7 Consolas, monospace;
+    }
+
+    .node p, .route p, .aftercare p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .guardrails {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .guardrail {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #edf3f8;
+      color: #344b63;
+      font-size: .88rem;
+    }
+
+    .guardrail strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--ink);
+    }
+
+    .branch-connector {
+      height: 38px;
+      margin: 0 12.5%;
+      border-top: 2px solid var(--line);
+      border-right: 2px solid var(--line);
+      border-left: 2px solid var(--line);
+    }
+
+    .routes {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: -1px;
+    }
+
+    .route {
+      position: relative;
+      min-height: 158px;
+      padding: 16px;
+      border: 1px solid #dbe4ec;
+      border-top: 4px solid var(--blue);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .route::before {
+      position: absolute;
+      top: -40px;
+      left: 50%;
+      width: 2px;
+      height: 36px;
+      background: var(--line);
+      content: "";
+    }
+
+    .route.loan { border-top-color: #7757a7; }
+    .route.general { border-top-color: var(--teal); }
+    .route.escalation {
+      border-top-color: var(--red);
+      background: #fffafa;
+    }
+
+    .route p { font-size: .9rem; }
+
+    .route .file-tag { display: inline-block; margin-top: 12px; }
+
+    .reply-join {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .reply-join::before, .reply-join::after {
+      height: 2px;
+      background: var(--line);
+      content: "";
+    }
+
+    .reply-pill {
+      padding: 9px 16px;
+      border: 1px solid #d3dee8;
+      border-radius: 999px;
+      background: #f6f9fc;
+      color: #344b63;
+      font-size: .87rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .aftercare {
+      padding: 20px;
+      border: 1px solid #dbe4ec;
+      border-radius: 15px;
+      background: #f9fbfd;
+    }
+
+    .aftercare-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .aftercare-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .outcomes {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 12px;
+    }
+
+    .outcome {
+      padding: 16px;
+      border: 1px solid #dbe4ec;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .outcome.no-ticket { border-left: 4px solid var(--teal); }
+    .outcome.ticket { border-left: 4px solid var(--amber); }
+
+    .outcome h4 {
+      margin: 0;
+      font-size: .98rem;
+    }
+
+    .outcome p {
+      margin: 6px 0 0;
+      font-size: .9rem;
+    }
+
+    .ticket-results {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .ticket-result {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #f4f6f8;
+      font-size: .87rem;
+    }
+
+    .ticket-result strong { display: block; margin-bottom: 2px; }
+
+    .operational-note {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    .journey { margin-top: 40px; }
+
+    .journey-intro {
+      max-width: 760px;
+      margin: 8px 0 18px;
+      color: var(--muted);
+    }
+
+    .journey-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      counter-reset: journey;
+    }
+
+    .journey-step {
+      position: relative;
+      min-height: 184px;
+      padding: 18px 16px 16px;
+      border: 1px solid #dbe4ec;
+      border-radius: 14px;
+      background: #fff;
+      counter-increment: journey;
+    }
+
+    .journey-step::before {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      margin-bottom: 12px;
+      place-items: center;
+      border-radius: 50%;
+      background: #e8f2fb;
+      color: #184d7b;
+      content: counter(journey);
+      font-weight: 800;
+    }
+
+    .journey-step h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .journey-step p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .journey-step .file-tag {
+      display: inline-block;
+      margin-top: 12px;
+      white-space: normal;
+    }
+
+    .decision-paths {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .decision-path {
+      padding: 18px;
+      border: 1px solid #dbe4ec;
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .decision-path.approve { border-top: 4px solid var(--teal); }
+    .decision-path.reject { border-top: 4px solid var(--amber); }
+
+    .decision-path h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .decision-path p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: .91rem;
+    }
+
+    .status-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    .status-chip {
+      padding: 5px 9px;
+      border: 1px solid #d7e2eb;
+      border-radius: 999px;
+      background: #f5f8fb;
+      color: #344b63;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    .status-arrow {
+      color: #8293a5;
+      font-weight: 800;
+    }
+
+    .layman-note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      background: #edf5fc;
+      color: #344b63;
+      font-size: .9rem;
+    }
+
+    .layman-note strong { color: var(--ink); }
+
+    .scenarios { margin-top: 38px; }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    details.scenario {
+      align-self: start;
+      overflow: hidden;
+      border: 1px solid #e0e7ef;
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 5px 16px rgb(23 40 59 / 4%);
+    }
+
+    .scenario summary {
+      position: relative;
+      padding: 15px 42px 15px 16px;
+      cursor: pointer;
+      font-weight: 720;
+      list-style: none;
+    }
+
+    .scenario summary::-webkit-details-marker { display: none; }
+
+    .scenario summary::after {
+      position: absolute;
+      top: 50%;
+      right: 17px;
+      color: var(--blue);
+      content: "+";
+      font-size: 1.35rem;
+      transform: translateY(-53%);
+    }
+
+    .scenario[open] summary::after { content: "\2212"; }
+
+    .scenario-body {
+      padding: 0 16px 16px;
+      color: var(--muted);
+    }
+
+    .scenario-body p { margin: 0; }
+
+    .scenario-body code {
+      color: #214d74;
+      font: .9em Consolas, monospace;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .legend span::before {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: var(--blue);
+      content: "";
+    }
+
+    .legend .legend-general::before { background: var(--teal); }
+    .legend .legend-escalation::before { background: var(--red); }
+
+    .flow-architecture footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: .84rem;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .hero { padding: 30px 20px 34px; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .guardrails { grid-template-columns: 1fr; }
+      .branch-connector { height: 22px; margin: 0 12.5%; }
+      .routes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 10px; }
+      .route { min-height: 0; }
+      .route::before { top: -25px; height: 21px; }
+      .outcomes { grid-template-columns: 1fr; }
+      .journey-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .journey-step { min-height: 0; }
+      .scenario-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 440px) {
+      .flow-architecture main { padding: 22px 12px 40px; }
+      .diagram { padding: 14px 10px; }
+      .routes { grid-template-columns: 1fr; gap: 30px; }
+      .route::before { top: -19px; height: 15px; }
+      .ticket-results { grid-template-columns: 1fr; }
+      .aftercare { padding: 14px; }
+      .aftercare-heading { align-items: start; flex-direction: column; }
+      .journey-steps, .decision-paths { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="flow-architecture">
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Northstar support bot · architecture</p>
+      <h1>From customer message to safe, useful answer</h1>
+      <p>Follow how a request is classified, routed to the right handler, and either answered or safely handed to a specialist.</p>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="architecture-title">
+      <div class="section-heading">
+        <h2 id="architecture-title">Request flow</h2>
+        <p>Each request follows one route, then returns one response.</p>
+      </div>
+
+      <div class="diagram">
+        <div class="entry">Customer message</div>
+        <div class="connector" aria-hidden="true"></div>
+
+        <article class="node">
+          <div class="node-header">
+            <div>
+              <h3>Request service</h3>
+              <p>Initializes the request state and trace, invokes the support graph, then handles ticket creation if the request was escalated.</p>
+            </div>
+            <span class="file-tag">service.py</span>
+          </div>
+        </article>
+        <div class="connector" aria-hidden="true"></div>
+
+        <article class="node">
+          <div class="node-header">
+            <div>
+              <h3>Classify request</h3>
+              <p>Safety rules run before model classification. A matching sensitive phrase immediately takes the escalation route.</p>
+            </div>
+            <span class="file-tag">graph.py · safety.py</span>
+          </div>
+          <div class="guardrails">
+            <div class="guardrail"><strong>Safety match</strong>Escalate without asking AI.</div>
+            <div class="guardrail"><strong>AI available</strong>Classify intent; use keyword rules if the call fails or is unusable.</div>
+            <div class="guardrail"><strong>No AI configured</strong>Classify using keyword rules.</div>
+          </div>
+        </article>
+
+        <div class="branch-connector" aria-hidden="true"></div>
+        <div class="routes">
+          <article class="route">
+            <h3>Account</h3>
+            <p>Balance and transaction requests use account data tools.</p>
+            <span class="file-tag">account_snapshot()</span>
+          </article>
+          <article class="route loan">
+            <h3>Loan / card</h3>
+            <p>Loan estimates and card status use their matching tools.</p>
+            <span class="file-tag">loan_estimate() · card_snapshot()</span>
+          </article>
+          <article class="route general">
+            <h3>General information</h3>
+            <p>Search help documents. Answer with sources when found; otherwise do not guess.</p>
+            <span class="file-tag">knowledge.py · retrieve()</span>
+          </article>
+          <article class="route escalation">
+            <h3>Specialist escalation</h3>
+            <p>Return fixed, pre-approved guidance and prepare a case summary.</p>
+            <span class="file-tag">safety.py</span>
+          </article>
+        </div>
+
+        <div class="reply-join">
+          <div class="reply-pill">Route response</div>
+        </div>
+
+        <section class="aftercare" aria-labelledby="aftercare-title">
+          <div class="aftercare-heading">
+            <h3 id="aftercare-title">Service post-processing</h3>
+            <p>Every request gets trace and request metrics.</p>
+          </div>
+          <div class="outcomes">
+            <article class="outcome no-ticket">
+              <h4>Not escalated</h4>
+              <p>Return the response to the customer. No ticket is opened.</p>
+            </article>
+            <article class="outcome ticket">
+              <h4>Escalated</h4>
+              <p>Mask personal data in the conversation transcript, then attempt to open or update a ticket for manager review.</p>
+              <div class="ticket-results">
+                <div class="ticket-result">
+                  <strong>Ticket saved</strong>
+                  Include its number in the reply. The ticket waits for manager approval.
+                </div>
+                <div class="ticket-result">
+                  <strong>Ticket save failed</strong>
+                  Log the error and tell the customer how to contact support; do not claim a ticket was opened.
+                </div>
+              </div>
+            </article>
+          </div>
+          <p class="operational-note">PII masking applies to the transcript saved with a ticket: emails are replaced, secrets are removed, and long number runs retain only their last four digits.</p>
+        </section>
+
+        <div class="legend" aria-label="Route color legend">
+          <span>Account and card/loan data</span>
+          <span class="legend-general">Help-document answer</span>
+          <span class="legend-escalation">Safety / human handoff</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="journey" aria-labelledby="journey-title">
+      <div class="section-heading">
+        <h2 id="journey-title">The whole journey, in everyday terms</h2>
+        <p>From asking for help to seeing what happened next.</p>
+      </div>
+      <p class="journey-intro">Most questions are answered in chat and finish there. This longer handoff happens only when the bot recognizes a sensitive issue, such as possible fraud, a stolen card, or a request to speak to a person.</p>
+
+      <div class="journey-steps">
+        <article class="journey-step">
+          <h3>The customer asks for help</h3>
+          <p>They describe the issue in Customer chat. The bot checks for urgent or sensitive situations before choosing how to help.</p>
+          <span class="file-tag">Customer chat</span>
+        </article>
+        <article class="journey-step">
+          <h3>The bot responds and, if needed, opens a case</h3>
+          <p>For a sensitive issue, it gives approved immediate guidance, hides private details in the saved conversation, and creates a ticket for a person to review.</p>
+          <span class="file-tag">Ticket starts: Awaiting manager approval</span>
+        </article>
+        <article class="journey-step">
+          <h3>A manager reviews the case</h3>
+          <p>The manager signs in to the Manager console, checks the urgency, reads the summary and masked conversation, then approves or rejects with a note.</p>
+          <span class="file-tag">Manager console · demo passcode</span>
+        </article>
+        <article class="journey-step">
+          <h3>The customer sees the update</h3>
+          <p>The ticket status and the manager's latest customer-facing note appear under My tickets in the chat sidebar. That list refreshes about every 30 seconds.</p>
+          <span class="file-tag">Customer follows the ticket</span>
+        </article>
+      </div>
+
+      <div class="decision-paths">
+        <article class="decision-path approve">
+          <h3>If the manager approves</h3>
+          <p>The issue is accepted for follow-up. A specialist starts working on it, then marks it resolved when finished. Each step needs a note explaining the action.</p>
+          <div class="status-line" aria-label="Awaiting manager approval, approved, specialist working on it, resolved">
+            <span class="status-chip">Awaiting approval</span><span class="status-arrow" aria-hidden="true">→</span>
+            <span class="status-chip">Approved</span><span class="status-arrow" aria-hidden="true">→</span>
+            <span class="status-chip">Specialist working</span><span class="status-arrow" aria-hidden="true">→</span>
+            <span class="status-chip">Resolved</span>
+          </div>
+        </article>
+        <article class="decision-path reject">
+          <h3>If the manager rejects</h3>
+          <p>The ticket is closed as rejected. The manager must explain why; that note is shown to the customer in My tickets. No specialist work starts.</p>
+          <div class="status-line" aria-label="Awaiting manager approval, rejected">
+            <span class="status-chip">Awaiting approval</span><span class="status-arrow" aria-hidden="true">→</span>
+            <span class="status-chip">Rejected</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="layman-note">
+        <strong>In short:</strong> the bot handles the first reply; the manager decides whether a sensitive case should go to a specialist; the specialist works on approved cases; and the customer can check the ticket status and updates in the chat. The manager's actions and notes are recorded so the decision history can be reviewed.
+      </div>
+    </section>
+
+    <section class="scenarios" aria-labelledby="scenario-title">
+      <div class="section-heading">
+        <h2 id="scenario-title">Scenario walkthroughs</h2>
+        <p>Select a scenario to expand the path.</p>
+      </div>
+      <div class="scenario-grid">
+        <details class="scenario">
+          <summary>1. Everyday account question</summary>
+          <div class="scenario-body"><p><code>"Show my balance"</code> has no safety match, routes to account, reads the account snapshot, and returns a reply without a ticket.</p></div>
+        </details>
+        <details class="scenario">
+          <summary>2. Fraud or stolen card detected by rules</summary>
+          <div class="scenario-body"><p><code>"I see a suspicious transaction"</code> matches a safety rule. AI classification is bypassed, fixed safety guidance is returned, the transcript is masked, and a ticket waits for manager approval.</p></div>
+        </details>
+        <details class="scenario">
+          <summary>3. General bank policy question</summary>
+          <div class="scenario-body"><p><code>"What is the international wire fee?"</code> uses help-document retrieval. Relevant content supports an answer with sources; if nothing relevant is found, the bot says it cannot answer rather than guessing.</p></div>
+        </details>
+        <details class="scenario">
+          <summary>4. AI disabled, unavailable, or unusable</summary>
+          <div class="scenario-body"><p>Keyword rules provide the fallback intent. If an attempted AI classification fails or cannot be parsed, <code>model_warning</code> is set and normal routing continues.</p></div>
+        </details>
+        <details class="scenario">
+          <summary>5. AI detects a sensitive request missed by rules</summary>
+          <div class="scenario-body"><p>AI can choose escalation for a request without a keyword match. If it does not provide a usable category, the request uses the <code>other</code> specialist category and fixed guidance.</p></div>
+        </details>
+        <details class="scenario">
+          <summary>6. Ticket storage fails</summary>
+          <div class="scenario-body"><p>The escalation response is still returned. A warning is logged, no ticket number is claimed, and a customer-service contact note is appended.</p></div>
+        </details>
+        <details class="scenario">
+          <summary>7. Personal information in the conversation</summary>
+          <div class="scenario-body"><p>Before saving an escalated transcript, email addresses are masked, PINs/passwords/codes are removed, and long number sequences are replaced while retaining the last four digits. Routing and immediate guidance use the original message.</p></div>
+        </details>
+        <details class="scenario">
+          <summary>8. From a stolen-card report to resolution</summary>
+          <div class="scenario-body"><p>A customer reports a stolen card. The bot gives immediate safety guidance and opens a masked ticket. A manager reviews it and approves with a note. A specialist starts work, then marks it resolved with a final update. The customer sees the changing status and latest note under My tickets.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <footer>Browser-readable companion to <code>supportbot/flow_architecture.py</code></footer>
+    </div>
+  </main>
+</body>
+</html>
